@@ -1,0 +1,34 @@
+{
+  "preprocessing_version": "V2",
+  "max_sents": 48,
+  "max_words": 50,
+  "vocab_size": 40000,
+  "pad_idx": 0,
+  "unk_idx": 1,
+  "embedding_dim": 100,
+  "feature_dim": 13,
+  "label_map": {
+    "0": "REAL",
+    "1": "FAKE"
+  },
+  "input": "body_only",
+  "min_words": 50,
+  "features_scope": "full_clean_body",
+  "spacy_version": "3.8.18",
+  "spacy_model_version": "3.8.0",
+  "feature_names": [
+    "uppercase_ratio",
+    "log_word_count",
+    "digit_ratio",
+    "period_rate",
+    "exclamation_rate",
+    "question_rate",
+    "noun_ratio",
+    "adjective_ratio",
+    "verb_ratio",
+    "pronoun_ratio",
+    "proper_noun_ratio",
+    "adverb_ratio",
+    "vader_compound"
+  ]
+}

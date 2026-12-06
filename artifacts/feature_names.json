@@ -1,0 +1,15 @@
+[
+  "uppercase_ratio",
+  "log_word_count",
+  "digit_ratio",
+  "period_rate",
+  "exclamation_rate",
+  "question_rate",
+  "noun_ratio",
+  "adjective_ratio",
+  "verb_ratio",
+  "pronoun_ratio",
+  "proper_noun_ratio",
+  "adverb_ratio",
+  "vader_compound"
+]
