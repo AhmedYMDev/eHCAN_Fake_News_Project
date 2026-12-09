@@ -1,0 +1,439 @@
+% Présentation finale -- fichier autonome, sans images externes.
+% Compiler deux fois avec pdfLaTeX (Overleaf : compilateur pdfLaTeX).
+% Les commentaires « Oral » sont des suggestions de transition non affichées.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,booktabs,tabularx,array,amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{Navy}{HTML}{142940}
+\definecolor{Ink}{HTML}{20344A}
+\definecolor{Teal}{HTML}{007E83}
+\definecolor{Coral}{HTML}{BA5038}
+\definecolor{Pale}{HTML}{EAF5F4}
+\definecolor{Cloud}{HTML}{F0F3F7}
+\definecolor{Muted}{HTML}{526477}
+\definecolor{Blue}{HTML}{3569B3}
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{frametitle}{fg=Navy,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=.72cm,text margin right=.72cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{frametitle}{\vspace{.24cm}\insertframetitle\par\vspace{.08cm}{\color{Teal}\rule{1.2cm}{1.8pt}}\par\vspace{.12cm}}
+\setbeamertemplate{footline}{\leavevmode\hbox{\begin{beamercolorbox}[wd=.84\paperwidth,ht=3ex,dp=1.2ex,leftskip=.72cm]{normal text}\color{Muted}\scriptsize eHCAN / \insertsectionhead\end{beamercolorbox}\begin{beamercolorbox}[wd=.16\paperwidth,ht=3ex,dp=1.2ex,rightskip=.72cm plus1fil]{normal text}\hfill\color{Muted}\scriptsize\insertframenumber/\inserttotalframenumber\end{beamercolorbox}}}
+\setbeamertemplate{itemize item}{\color{Teal}\small$\blacktriangleright$}
+\setlength{\leftmargini}{1.25em}
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\eyebrow}[1]{{\color{Teal}\bfseries\footnotesize\MakeUppercase{#1}}}
+\newcommand{\smallnote}[1]{\par\vspace{.14cm}{\scriptsize\color{Muted}#1}}
+\newcommand{\take}[1]{\par\vspace{.25cm}\noindent\colorbox{Pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{.09cm}\color{Navy}\bfseries #1\vspace{.09cm}}}}
+\newcommand{\kpi}[3]{\begin{minipage}[t]{\linewidth}{\color{#1}\fontsize{29}{33}\selectfont\bfseries #2\par}\vspace{.09cm}{\normalsize #3}\end{minipage}}
+\newcommand{\points}[3]{\begin{itemize}\setlength{\itemsep}{.22cm}\item #1\item #2\item #3\end{itemize}}
+\tikzset{nodebox/.style={draw=Muted!25,fill=Cloud,rounded corners=3pt,align=center,inner sep=7pt,font=\small},accent/.style={nodebox,fill=Pale,draw=Teal!60},finalbox/.style={nodebox,fill=Navy,draw=Navy,text=white},arrow/.style={-{Latex[length=2.5mm]},thick,draw=Muted}}
+\newcommand{\cover}[3]{\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]\fill[Navy] (current page.south west) rectangle (current page.north east);\fill[Teal] (current page.north west) rectangle ([xshift=.20cm]current page.south west);\end{tikzpicture}\vspace{.25cm}{\color{Teal!35!white}\bfseries\small #1\par}\vspace{.42cm}{\color{white}\fontsize{30}{35}\selectfont\bfseries #2\par}\vspace{.35cm}{\color{white!82!Navy}\large #3\par}\vfill{\color{white}\normalsize Ahmed Yassine Metkoul \quad Badr Bouymejjane \quad Oussama Jarroud\par}\vspace{.18cm}{\color{white!75!Navy}\small Encadré par : Pr. Ed-drissiya EL-ALLALY \par Décembre 2026}\vspace{.25cm}\end{frame}}
+\begin{document}
+\cover{Projet de traitement automatique du langage}{Détection des fausses\\informations avec eHCAN}{Performances, raccourcis d'apprentissage et limites de généralisation}
+
+\section{Contexte}
+\begin{frame}{Plan de la présentation}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\begin{tikzpicture}[node distance=.12cm]
+\node[nodebox,text width=6.2cm,align=left,inner sep=4.5pt](a){\textbf{1. Contexte}\\{\small\color{Muted} question et article de référence}};
+\node[nodebox,text width=6.2cm,align=left,inner sep=4.5pt,below=of a](b){\textbf{2. Données et méthode}\\{\small\color{Muted} WELFake, eHCAN}};
+\node[accent,text width=6.2cm,align=left,inner sep=4.5pt,below=of b](c){\textbf{3. Résultats V2}\\{\small\color{Muted} 99\,\% interne, 43\,\% externe}};
+\node[nodebox,text width=6.2cm,align=left,inner sep=4.5pt,below=of c](d){\textbf{4. Shortcut learning}\\{\small\color{Muted} pourquoi cet écart ?}};
+\node[nodebox,text width=6.2cm,align=left,inner sep=4.5pt,below=of d](e){\textbf{5. V3 et perspectives}\\{\small\color{Muted} diversifier, corriger}};
+\end{tikzpicture}
+\column{.46\textwidth}
+\eyebrow{Le message en une phrase}\par\vspace{.18cm}
+{\large\bfseries\color{Navy} Un modèle peut obtenir 99\,\% sur son corpus tout en ayant appris des indices de provenance plutôt que la véracité.}\par\vspace{.3cm}
+\small Nous montrons ce phénomène, nous le mesurons et nous proposons des pistes pour l'éviter.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Problématique et objectifs}
+\eyebrow{Question de recherche}\par\vspace{.18cm}
+{\Large\bfseries Un modèle performant sur un corpus peut-il reconnaître des articles provenant d'un autre domaine ?}\par\vspace{.28cm}
+\points{Adapter eHCAN à la classification d'articles en anglais.}{Évaluer l'apport du texte et des caractéristiques stylistiques.}{Mesurer la robustesse sur des corpus différents.}
+\take{Détecter des régularités textuelles ne signifie pas vérifier les faits.}
+% Oral : annoncer que la généralisation est la question centrale, pas seulement le score interne.
+\end{frame}
+
+\begin{frame}{Vocabulaire utile}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\color{Navy}}m{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Macro F1 & Moyenne du F1 des classes REAL et FAKE : ne favorise pas la classe majoritaire.\\
+AUC & Capacité à classer un FAKE au-dessus d'un REAL ; 0,5 = hasard, 1 = parfait.\\
+Test interne / externe & Test issu du même corpus que l'entraînement / d'un corpus jamais vu.\\
+Shortcut learning & Le modèle apprend un indice facile (source, format) au lieu de la tâche visée.\\
+Attention & Poids indiquant les mots et phrases que le modèle a le plus utilisés.\\\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Article de référence et adaptation}
+\eyebrow{Alghamdi, Lin et Luo (2024)}\par\vspace{.28cm}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\textbf{Article de référence}\par\vspace{.12cm}
+\points{Tweets et commentaires.}{CNN, BiGRU et attention hiérarchique.}{Style et sentiment.}
+\column{.47\textwidth}
+\textbf{Notre adaptation}\par\vspace{.12cm}
+\points{Corps d'un article en anglais.}{Hiérarchie mots $\rightarrow$ phrases $\rightarrow$ article.}{13 caractéristiques et comparaison TF-IDF.}
+\end{columns}
+\take{Nous adaptons l'architecture à une tâche différente ; ce n'est pas une reproduction exacte.}
+\smallnote{Expert Systems with Applications, 257, 125024. DOI : \href{https://doi.org/10.1016/j.eswa.2024.125024}{10.1016/j.eswa.2024.125024}.}
+\end{frame}
+
+\section{Données et méthode}
+\begin{frame}{Évolution du choix des corpus}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.1cm}X@{}}
+\toprule Corpus & Décision et difficulté principale\\\midrule
+PAN2020 & Profilage d'auteurs, plutôt que d'articles.\\
+FakeNewsNet & Accès initial au contexte Twitter difficile.\\
+ISOT & Très bons scores internes, transfert insatisfaisant lors des essais.\\
+WELFake & Corpus principal pour entraîner eHCAN.\\
+FA-KES & Évaluation externe : conflit syrien.\\
+FakeNewsNet (V3) & Récupération ultérieure de corps d'articles.\\\bottomrule
+\end{tabularx}
+\smallnote{Les essais exploratoires initiaux ne sont pas comparables à protocole constant.}
+\end{frame}
+
+\begin{frame}{Prétraitement : du brut à WELFake V2}
+\begin{center}
+\begin{tikzpicture}[node distance=.35cm]
+\node[nodebox,text width=2.8cm](a){\textbf{72 134}\\articles bruts};
+\node[accent,text width=3.4cm,right=of a](b){\textbf{60 079}\\V1 : nettoyage et déduplication};
+\node[finalbox,text width=3.4cm,right=of b](c){\textbf{59 853}\\V2 Final : corpus figé};
+\draw[arrow](a)--(b);\draw[arrow](b)--(c);
+\end{tikzpicture}
+\end{center}
+\points{Nettoyage HTML, Unicode et éléments parasites ; minimum 50 mots.}{Doublons exacts et quasi-doublons (MinHash, LSH, Jaccard $\geq 0{,}80$).}{Groupes séparés entre train, validation et test.}
+\smallnote{La recherche LSH est approximative ; elle ne garantit pas l'absence de tous les quasi-doublons.}
+\end{frame}
+
+\begin{frame}{WELFake V2 : données d'apprentissage}
+\begin{columns}[T,onlytextwidth]
+\column{.36\textwidth}
+\kpi{Teal}{59 853}{articles après nettoyage}\par\vspace{.25cm}
+\textbf{Convention locale}\par REAL = 0\par FAKE = 1
+\column{.60\textwidth}
+\begin{tabular}{@{}lrrr@{}}
+\toprule & REAL & FAKE & Total\\\midrule
+Train & 27 088 & 20 762 & 47 850\\
+Val. & 3 292 & 2 693 & 5 985\\
+Test & 3 454 & 2 564 & 6 018\\\bottomrule
+\end{tabular}\par\vspace{.15cm}
+\small Seul le corps de l'article est fourni au modèle, sans titre ni métadonnées de source.
+\end{columns}
+\take{Le vocabulaire et la normalisation des caractéristiques sont appris sur train uniquement.}
+\smallnote{Convention du CSV local, appliquée partout ; la fiche publique de WELFake utilise l'inverse (0 = FAKE). Les labels de WELFake sont hérités des sources d'origine.}
+\end{frame}
+
+\begin{frame}{Représentation des articles}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\eyebrow{Branche textuelle}\par\vspace{.15cm}
+\begin{tikzpicture}[node distance=.24cm]
+\node[nodebox,text width=5.7cm](a){Segmentation spaCy};
+\node[nodebox,text width=5.7cm,below=of a](b){48 phrases $\times$ 50 tokens};
+\node[accent,text width=5.7cm,below=of b](c){GloVe : 100 dimensions\\Vocabulaire : 40 000 indices};
+\draw[arrow](a)--(b);\draw[arrow](b)--(c);
+\end{tikzpicture}
+\column{.47\textwidth}
+\eyebrow{Branche stylistique}\par\vspace{.15cm}
+\begin{tikzpicture}[node distance=.24cm]
+\node[nodebox,text width=5.7cm](a){6 indices de surface};
+\node[nodebox,text width=5.7cm,below=of a](b){6 catégories grammaticales};
+\node[accent,text width=5.7cm,below=of b](c){1 score VADER\\13 valeurs standardisées};
+\draw[arrow](a)--(b);\draw[arrow](b)--(c);
+\end{tikzpicture}
+\end{columns}
+\smallnote{Surface : longueur, majuscules, chiffres, ponctuation. POS : noms, verbes, adjectifs, pronoms, noms propres, adverbes.}
+\end{frame}
+
+\section{Modèle et résultats V2}
+\begin{frame}{Architecture eHCAN entraînée}
+\begin{center}
+\begin{tikzpicture}[node distance=.28cm]
+\node[nodebox,text width=2.1cm](a){Article\\GloVe 100d};
+\node[accent,text width=3.2cm,right=of a](b){CNN + BiGRU\\Attention mots};
+\node[accent,text width=3.2cm,right=of b](c){BiGRU\\Attention phrases};
+\node[finalbox,text width=2.0cm,right=of c](d){Score\\FAKE};
+\draw[arrow](a)--(b);\draw[arrow](b)--(c);\draw[arrow](c)--(d);
+\node[nodebox,text width=4.0cm,below=.65cm of c](s){12 ou 13 caractéristiques\\Projection Dense 32};
+\draw[arrow,dashed](s.east)-|(d.south);
+\end{tikzpicture}
+\end{center}
+\points{CNN : motifs locaux dans le texte.}{BiGRU : contexte séquentiel dans les deux directions.}{Attention : agrégation des mots puis des phrases.}
+\smallnote{Branche stylistique optionnelle ; le checkpoint retenu est texte seul. Attention $\neq$ preuve factuelle.}
+\end{frame}
+
+\begin{frame}{Protocole expérimental et ablation}
+\begin{columns}[T,onlytextwidth]
+\column{.37\textwidth}
+\kpi{Teal}{9}{entraînements eHCAN}\par\vspace{.20cm}
+\small 3 configurations, 3 graines (42, 43, 44).\par AdamW, dropout 0,4 ; sélection par macro F1 de validation.
+\column{.59\textwidth}
+\begin{tabular}{@{}lr@{}}
+\toprule Modèle & Macro F1 val.\\\midrule
+TF-IDF + LR & 94,62\%\\
+13 features + LR & 78,23\%\\\midrule
+\textbf{eHCAN texte seul} & \textbf{99,05\%}\\
+Texte + style (12) & 98,93\%\\
+Texte + style + VADER (13) & 99,02\%\\\bottomrule
+\end{tabular}
+\end{columns}
+\take{Les caractéristiques n'apportent pas de gain neuronal systématique sur WELFake.}
+\smallnote{Validation V2 : 5 985 articles. Moyennes sur trois graines pour eHCAN. Modèle retenu : texte seul, seed 43.}
+\end{frame}
+
+\begin{frame}{Un excellent résultat sur le test interne\ldots{} en apparence}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\kpi{Teal}{98,97\%}{Accuracy}\par\vspace{.30cm}
+\kpi{Navy}{98,95\%}{Macro F1}
+\column{.46\textwidth}
+\eyebrow{Matrice de confusion}\par\vspace{.12cm}
+\begin{center}
+\begin{tikzpicture}[x=1.55cm,y=1.05cm]
+\node[font=\small] at (0.5,2.4){REAL};\node[font=\small] at (1.5,2.4){FAKE};
+\node[font=\small,anchor=east] at (-.08,1.5){REAL};\node[font=\small,anchor=east] at (-.08,.5){FAKE};
+\foreach \x/\y/\n/\co in {0/1/3430/Teal,1/1/24/Coral,0/0/38/Coral,1/0/2526/Teal}{\fill[\co!13] (\x,\y) rectangle ++(.94,.94);\node[font=\large\bfseries,text=\co] at (\x+.47,\y+.47){\n};}
+\end{tikzpicture}
+\end{center}
+\small 6 018 articles ; seulement 62 erreurs.
+\end{columns}
+\take{Le test est indépendant par partition, mais provient du même corpus.}
+\smallnote{eHCAN V2, texte seul, seed 43. AUC = 0,9995. Lignes : labels ; colonnes : prédictions.}
+\end{frame}
+
+\begin{frame}{Le même modèle échoue sur FA-KES}
+\begin{columns}[T,onlytextwidth]
+\column{.46\textwidth}
+\kpi{Teal}{98,95\%}{Macro F1 sur WELFake}\par\vspace{.33cm}
+\kpi{Coral}{42,87\%}{Macro F1 sur FA-KES}
+\column{.50\textwidth}
+\eyebrow{Corpus externe : 769 articles}\par\vspace{.16cm}
+\points{Accuracy : 48,76\%.}{AUC : 0,492, proche du hasard.}{345 articles étiquetés crédibles prédits FAKE sur 409.}
+\end{columns}
+\take{Le modèle conserve ses poids, mais ses performances s'effondrent lorsque le corpus change.}
+\smallnote{Même checkpoint V2 ; aucune adaptation sur FA-KES. Les neuf entraînements présentent une faible AUC externe. FA-KES porte sur un autre thème (conflit syrien) et définit ses labels autrement : l'écart mêle changement de domaine et raccourcis appris.}
+\end{frame}
+
+\section{Shortcut learning}
+\begin{frame}{Le shortcut learning : apprendre des raccourcis}
+\eyebrow{Principe}\par\vspace{.12cm}
+{\large Le modèle exploite des indices corrélés aux labels, mais qui ne prouvent pas la véracité d'un article.}\par\vspace{.30cm}
+\begin{center}
+\begin{tikzpicture}[node distance=.28cm]
+\node[nodebox,text width=3.1cm](a){Source, style, thème\\ou format du texte};
+\node[accent,text width=3.2cm,right=of a](b){Corrélation avec\\les labels du corpus};
+\node[finalbox,text width=3.1cm,right=of b](c){Bon score\\sur ce corpus};
+\draw[arrow](a)--(b);\draw[arrow](b)--(c);
+\end{tikzpicture}
+\end{center}
+\take{Si ces corrélations changent sur un autre corpus, la règle apprise peut devenir inutile.}
+\end{frame}
+
+\begin{frame}{Ce que regarde le modèle : l'attention}
+\eyebrow{Phrase la plus pondérée par eHCAN (articles FAKE, p = 1,00)}\par\vspace{.16cm}
+\begin{columns}[T,onlytextwidth]
+\column{.56\textwidth}
+\begin{tikzpicture}[node distance=.16cm]
+\node[nodebox,fill=Coral!10,draw=Coral!50,text width=6.6cm,align=left,font=\ttfamily\small](a){watch the segment below :};
+\node[nodebox,fill=Coral!10,draw=Coral!50,text width=6.6cm,align=left,font=\ttfamily\small,below=of a](b){via : breitbart news};
+\node[nodebox,fill=Coral!10,draw=Coral!50,text width=6.6cm,align=left,font=\ttfamily\small,below=of b](c){read more at wnd};
+\node[nodebox,fill=Coral!10,draw=Coral!50,text width=6.6cm,align=left,font=\ttfamily\small,below=of c](d){submit your review};
+\end{tikzpicture}
+\column{.40\textwidth}
+\kpi{Coral}{6 / 12}{articles FAKE dont la phrase la plus pondérée est une formule éditoriale}\par\vspace{.25cm}
+\small Côté REAL, les phrases retenues suivent le style d'agence (\emph{u.s.}, \emph{reuters}).
+\end{columns}
+\take{Le modèle s'appuie sur des formules de site, sans lien avec la véracité.}
+\smallnote{Échantillon de 20 exemples (results/attention\_examples.txt), eHCAN V2 texte seul. Attention = indice d'utilisation, pas explication causale.}
+\end{frame}
+
+\begin{frame}{Des indices concrets dans WELFake}
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+\eyebrow{Fréquence des marqueurs V2 (train)}\par\vspace{.10cm}
+\begin{tabular}{@{}lrr@{}}
+\toprule Marqueur & REAL & FAKE\\\midrule
+Reuters & 15,05\% & 1,81\%\\
+\texttt{via:} & 0,00\% & 7,93\%\\
+Contractions altérées & 5,00\% & 44,63\%\\\bottomrule
+\end{tabular}
+\column{.39\textwidth}
+\kpi{Coral}{76,71\%}{Accuracy avec seulement 10 marqueurs binaires}\par\vspace{.15cm}
+\small Diagnostic LR, validation WELFake V2.
+\end{columns}
+\take{Un classificateur simple exploite déjà des indices de format et de provenance.}
+\smallnote{Audit V3 sur les articles WELFake conservés ; diagnostic à 10 marqueurs issu de l'exploration V2. Corrélations, pas démonstration causale du comportement d'eHCAN.}
+\end{frame}
+
+\begin{frame}{Pourquoi un nouvel article peut être mal classé}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\eyebrow{Dans le corpus d'apprentissage}\par\vspace{.15cm}
+\points{Thèmes récurrents.}{Conventions éditoriales propres aux sources.}{Labels hérités de la construction du corpus.}
+\column{.47\textwidth}
+\eyebrow{Dans un autre corpus}\par\vspace{.15cm}
+\points{Vocabulaire et événements différents.}{Marqueurs absents ou inversés.}{Critères d'annotation différents.}
+\end{columns}
+\take{Le décalage de distribution fragilise la relation entre les indices appris et les labels.}
+\smallnote{Exemple mesuré : l'écart stylistique FAKE--REAL pour les adverbes passe de +0,784 sur WELFake à -0,075 sur FA-KES (unités standardisées).}
+\end{frame}
+
+\begin{frame}{Un problème identifié dans la littérature}
+\eyebrow{Calvo et Laureano -- InDor @ LREC 2026}\par\vspace{.16cm}
+{\large\bfseries High Accuracy, Low Generalization: Structural Homogeneity and Cross-Dataset Evaluation in Fake-News Benchmarks}\par\vspace{.22cm}
+\points{Les scores internes élevés peuvent refléter la provenance et l'homogénéité des corpus.}{Les transferts entre ISOT, Misinfo et WELFake se dégradent et sont asymétriques.}{Les auteurs privilégient l'évaluation de la robustesse entre corpus.}
+\take{Nos observations rejoignent ce constat, sans constituer une reproduction de leurs expériences.}
+\smallnote{Mai 2026, p. 25--33. \href{https://aclanthology.org/2026.indor-1.3/}{ACL Anthology : 2026.indor-1.3}. Synthèse du résumé publié.}
+\end{frame}
+
+\section{Dernière expérimentation : V3}
+\begin{frame}{V3 : diversifier les données}
+\begin{center}
+\begin{tikzpicture}[node distance=.32cm]
+\node[nodebox,text width=3.35cm](a){WELFake V3\\\textbf{59 838 articles}};
+\node[nodebox,text width=3.35cm,right=of a](b){GossipCop\\\textbf{9 758 articles}};
+\node[nodebox,text width=3.35cm,right=of b](c){PolitiFact\\\textbf{221 articles}};
+\node[finalbox,text width=5.5cm,below=.65cm of b](d){V3 combiné\\\textbf{69 817 articles}};
+\draw[arrow](a.south)--(d.north west);\draw[arrow](b)--(d);\draw[arrow](c.south)--(d.north east);
+\end{tikzpicture}
+\end{center}
+\points{Récupération et contrôle des articles de FakeNewsNet.}{Correction des contractions altérées et nettoyage conservateur.}{Contrôle des chevauchements et 14 exclusions après revue préliminaire.}
+\smallnote{24 articles incertains de l'échantillon revu restent conservés ; pas de vérification factuelle exhaustive.}
+\end{frame}
+
+\begin{frame}{V3 : corpus final et partitions figées}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule Corpus & Train & Validation & Test & Total\\\midrule
+WELFake & 47 841 & 5 985 & 6 012 & 59 838\\
+GossipCop & 6 507 & 1 148 & 2 103 & 9 758\\
+PolitiFact & 146 & 26 & 49 & 221\\\midrule
+\textbf{Total} & \textbf{54 494} & \textbf{7 159} & \textbf{8 164} & \textbf{69 817}\\\bottomrule
+\end{tabular}\par\vspace{.45cm}
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}
+\textbf{Contrôles réussis}\par\small Identifiants, hashes et groupes détectés disjoints entre partitions.
+\column{.41\textwidth}
+\textbf{FA-KES : 767 articles}\par\small Diagnostic externe séparé, jamais utilisé pour entraîner.
+\end{columns}
+\smallnote{Partitions non garanties indépendantes par média. FA-KES V3 : deux exclusions supplémentaires par titre identique.}
+\end{frame}
+
+\begin{frame}{V3 : cinq baselines comparables}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\begin{tabular}{@{}ll@{}}
+\toprule ID & Données d'entraînement\\\midrule
+LR0 & WELFake V2 (IDs appariés)\\
+LR1 & WELFake V3\\
+LR2 & FakeNewsNet V3\\
+LR3 & V3 combiné\\
+\textbf{LR4} & \textbf{V3 combiné pondéré}\\\bottomrule
+\end{tabular}
+\column{.43\textwidth}
+\eyebrow{Pondération des domaines}\par\vspace{.16cm}
+\small Augmenter le poids des domaines minoritaires :
+\[w_d=\min\left(3,\sqrt{N_{\max}/N_d}\right)\]
+\small Puis normalisation à une moyenne de 1.
+\end{columns}
+\take{LR4 retenu sur la validation : moyenne des macro F1 des trois domaines = 84,21\%.}
+\smallnote{TF-IDF + régression logistique ; seuil 0,5. PolitiFact n'a que 26 articles de validation.}
+\end{frame}
+
+\begin{frame}{V3 : les gains sur les domaines connus}
+\begin{center}
+\begin{tikzpicture}[x=.105cm,y=.62cm]
+\foreach \x in {0,25,50,75,100}{\draw[Muted!20] (\x,0) -- (\x,5.7);\node[font=\scriptsize,text=Muted] at (\x,-.28){\x};}
+\foreach \y/\a/\b/\name in {4.7/94.83/93.77/WELFake,2.9/34.01/71.47/GossipCop,1.1/67.00/67.43/PolitiFact}{
+\node[anchor=east,font=\small] at (-2,\y+.20){\name};
+\fill[Blue!70] (0,\y+.24) rectangle (\a,\y+.68);
+\fill[Teal] (0,\y-.28) rectangle (\b,\y+.16);
+\node[anchor=west,font=\scriptsize] at (\a+.7,\y+.46){\pgfmathprintnumber[fixed,fixed zerofill,precision=2,use comma]{\a}};
+\node[anchor=west,font=\scriptsize] at (\b+.7,\y-.06){\pgfmathprintnumber[fixed,fixed zerofill,precision=2,use comma]{\b}};}
+\fill[Blue!70](4,6.03) rectangle ++(3,.25);\node[anchor=west,font=\small] at (8,6.15){LR1 : WELFake seul};
+\fill[Teal](50,6.03) rectangle ++(3,.25);\node[anchor=west,font=\small] at (54,6.15){LR4 : V3 pondéré};
+\end{tikzpicture}
+\end{center}
+\take{GossipCop : +37,46 points de macro F1, pour une baisse limitée sur WELFake.}
+\smallnote{Macro F1 (\%), test figé : WELFake 6 012 ; GossipCop 2 103 ; PolitiFact 49 (forte incertitude).}
+\end{frame}
+
+\begin{frame}{V3 : la généralisation externe reste faible}
+\begin{columns}[T,onlytextwidth]
+\column{.50\textwidth}
+\begin{tabular}{@{}lrr@{}}
+\toprule Modèle & Macro F1 & AUC\\\midrule
+LR0 & 49,38\% & 0,474\\
+LR1 & 49,77\% & 0,473\\
+LR2 & 34,72\% & 0,471\\
+LR3 & 48,18\% & 0,474\\
+\textbf{LR4} & \textbf{48,02\%} & \textbf{0,472}\\\bottomrule
+\end{tabular}
+\column{.45\textwidth}
+\kpi{Coral}{0,472}{AUC du modèle combiné pondéré}\par\vspace{.24cm}
+\small Une AUC de 0,5 correspond à un classement aléatoire. La diversification ne rétablit pas une discrimination fiable sur FA-KES.
+\end{columns}
+\take{Ajouter des domaines connus ne garantit pas le transfert vers un domaine inédit.}
+\smallnote{FA-KES V3 : 767 articles. Diagnostic exploratoire (corpus déjà observé). Résultats TF-IDF + LR, pas eHCAN V3.}
+\end{frame}
+
+\section{Bilan}
+\begin{frame}{Perspectives}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\eyebrow{Court terme}\par\vspace{.10cm}
+\points{\textbf{Réentraîner eHCAN sur V3} avec le même protocole (3 graines).}{\textbf{Partition par source} : des médias entiers réservés au test.}{\textbf{Retirer les marqueurs} identifiés (\texttt{via:}, Reuters, formules) et mesurer la baisse de TF-IDF.}
+\column{.48\textwidth}
+\eyebrow{Plus long terme}\par\vspace{.10cm}
+\points{\textbf{Modèles pré-entraînés} (DistilBERT, RoBERTa) comparés à eHCAN.}{\textbf{Débiaisage} : réduire le poids des indices de source ou d'entités.}{\textbf{Évaluation par période} et sur corpus annotés par des fact-checkers.}
+\end{columns}
+\take{Objectif : un score plus bas mais honnête, qui reflète la généralisation réelle.}
+\end{frame}
+
+\begin{frame}{Ce que nous avons réalisé}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\eyebrow{Travaux finalisés}\par\vspace{.10cm}
+\points{Pipeline V2 et eHCAN entraîné.}{Évaluation interne, ablation et diagnostic externe.}{Corpus V3 combiné figé et cinq baselines évaluées.}
+\column{.48\textwidth}
+\eyebrow{Limites du prototype}\par\vspace{.10cm}
+\points{Inférence : classe, score et attention.}{Le score n'est pas une preuve de véracité.}{eHCAN V3 non réentraîné : V3 validé d'abord par des baselines rapides, avant le coût GPU.}
+\end{columns}
+\take{Le projet est une étude expérimentale de classification, pas un système fiable de fact-checking.}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\kpi{Teal}{98,95\%}{Macro F1 interne eHCAN V2}
+\column{.48\textwidth}
+\kpi{Coral}{42,87\%}{Macro F1 externe eHCAN V2}
+\end{columns}\par\vspace{.35cm}
+\points{\textbf{Constat :} les résultats sont compatibles avec un apprentissage de raccourcis (attention, marqueurs).}{\textbf{Correction partielle :} le mélange de corpus aide GossipCop (+37 points), pas FA-KES.}{\textbf{Leçon :} évaluer par source, par période et sur corpus externe avant de conclure.}
+\take{Une excellente performance interne n'est pas une garantie de généralisation.}
+\end{frame}
+
+\begin{frame}{Références principales}
+\small
+\begin{itemize}\setlength{\itemsep}{.22cm}
+\item Alghamdi, J., Lin, Y. et Luo, S. (2024). \emph{Enhancing hierarchical attention networks with CNN and stylistic features for fake news detection}. ESWA 257. \href{https://doi.org/10.1016/j.eswa.2024.125024}{DOI : 10.1016/j.eswa.2024.125024}.
+\item Calvo, H. et Laureano, M. H. (2026). \emph{High Accuracy, Low Generalization: Structural Homogeneity and Cross-Dataset Evaluation in Fake-News Benchmarks}. InDor, p. 25--33. \href{https://aclanthology.org/2026.indor-1.3/}{ACL Anthology}.
+\item Corpus : \href{https://zenodo.org/records/4561253}{WELFake}, \href{https://github.com/KaiDMML/FakeNewsNet}{FakeNewsNet}, \href{https://zenodo.org/records/2607278}{FA-KES}.
+\item Résultats internes : soutenance V2, audits V3, rapports de validation et de test, prédictions des cinq baselines.
+\end{itemize}
+\end{frame}
+\cover{}{Merci pour votre attention.}{Questions et discussion}
+\end{document}
